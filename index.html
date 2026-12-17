@@ -1,0 +1,1022 @@
+<title>UNX União</title>
+<meta name="claude:search" content="Portal neon roxo no estilo de hub de links: tela de entrada com botão que inicia uma música, depois grupos, canais e bots em cards com busca e filtros. Fundo escuro com brilho violeta e partículas caindo. Modelo editável para comunidades de WhatsApp ou Discord.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https:; media-src 'self' data: https:; connect-src 'self' https://api.github.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: tela de entrada em tela cheia, depois portal de coluna única com cards em faixas de rolagem lateral. */
+:root{
+  --bg:#07030f;
+  --surface:#0f0722;
+  --surface-2:#170b34;
+  --line:#2d1963;
+  --neon:#b44dff;
+  --neon-soft:#d9a0ff;
+  --glow:rgba(180,77,255,.55);
+  --gold:#ffc44d;
+  --mint:#46f0c0;
+  --text:#f4edff;
+  --muted:#a597cc;
+  --font-display:"Chakra Petch","Inter",system-ui,sans-serif;
+  --font-body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;overflow-x:hidden;max-width:100%}
+body{
+  background:var(--bg);color:var(--text);font-family:var(--font-body);font-size:15px;line-height:1.5;
+  margin:0;min-height:100vh;
+  background-image:radial-gradient(900px 500px at 50% -10%,rgba(140,40,255,.22),transparent 70%);
+  background-attachment:fixed;
+  overflow-x:hidden;
+}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:60}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--neon-soft);outline-offset:2px}
+svg.i{width:1em;height:1em;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+#sparks{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:70}
+
+/* ---------- Tela de entrada ---------- */
+#splash{
+  position:fixed;inset:0;z-index:50;background:var(--bg);
+  background-image:radial-gradient(600px 420px at 50% 42%,rgba(150,50,255,.25),transparent 70%);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;
+  padding:max(24px,env(safe-area-inset-top,0px)) max(20px,env(safe-area-inset-left,0px)) max(24px,env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-right,0px));
+  transition:opacity .7s ease,visibility .7s;
+}
+#splash.out{opacity:0;visibility:hidden}
+.logo{
+  width:104px;height:104px;border-radius:26px;display:grid;place-items:center;
+  background:linear-gradient(160deg,#241050,#0d0620);border:1px solid var(--neon);
+  box-shadow:0 0 28px var(--glow),0 0 80px rgba(180,77,255,.35),inset 0 0 24px rgba(180,77,255,.35);
+  animation:pulse 3.2s ease-in-out infinite;
+}
+.logo svg{width:54px;height:54px;stroke:var(--neon-soft);filter:drop-shadow(0 0 8px var(--neon))}
+@keyframes pulse{50%{box-shadow:0 0 40px var(--glow),0 0 110px rgba(180,77,255,.5),inset 0 0 30px rgba(180,77,255,.45)}}
+.pill{
+  display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--neon-soft);border:1px solid var(--line);background:rgba(180,77,255,.1);border-radius:999px;padding:4px 12px;margin-top:10px;
+}
+#splash h1{font:700 34px/1.1 var(--font-display);letter-spacing:.04em;margin:0;text-transform:uppercase;text-shadow:0 0 22px var(--glow);text-wrap:balance}
+#splash p{margin:0;color:var(--muted);max-width:34ch}
+.enter{
+  margin-top:18px;width:min(100%,360px);display:flex;align-items:center;justify-content:center;gap:10px;
+  border:0;border-radius:14px;padding:15px 20px;font:700 16px var(--font-body);color:#fff;
+  background:linear-gradient(180deg,#b44dff,#7a1fe0);
+  box-shadow:0 0 0 1px rgba(255,255,255,.12) inset,0 8px 30px rgba(150,50,255,.55),0 0 40px rgba(180,77,255,.4);
+  transition:transform .15s,box-shadow .15s;
+}
+.enter:hover{transform:translateY(-1px);box-shadow:0 0 0 1px rgba(255,255,255,.2) inset,0 10px 38px rgba(170,70,255,.75),0 0 60px rgba(190,90,255,.55)}
+.enter:active{transform:scale(.98)}
+.hint{font-size:12px;color:var(--muted);opacity:.8}
+.credit{position:absolute;bottom:max(22px,env(safe-area-inset-bottom,0px));font-size:12px;color:var(--muted)}
+.credit b{color:var(--neon-soft);font-weight:600}
+
+/* ---------- Portal ---------- */
+#app{position:relative;z-index:10;opacity:0;transition:opacity .8s .2s}
+#app.on{opacity:1}
+.wrap{max-width:980px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header.top{
+  position:sticky;top:env(safe-area-inset-top,0px);z-index:40;
+  background:rgba(7,3,15,.82);backdrop-filter:blur(12px);border-bottom:1px solid rgba(45,25,99,.6);
+}
+header.top .wrap{display:flex;align-items:center;gap:12px;height:68px}
+.mark{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--surface-2);border:1px solid var(--line);color:var(--neon-soft);box-shadow:0 0 16px rgba(180,77,255,.35)}
+.mark svg{width:22px;height:22px}
+.brand{font:700 19px var(--font-display);letter-spacing:.05em;text-transform:uppercase;display:flex;align-items:center;gap:9px;min-width:0}
+.tag{font:700 11px var(--font-body);letter-spacing:.04em;background:var(--neon);color:#150229;padding:2px 8px;border-radius:5px;box-shadow:0 0 12px var(--glow)}
+.adm{margin-left:auto;border:1px solid var(--line);background:rgba(23,11,52,.7);color:var(--muted);font-size:12px;letter-spacing:.06em;border-radius:9px;padding:8px 14px}
+
+.hero{
+  position:relative;overflow:hidden;margin-top:22px;border-radius:20px;padding:96px 18px 18px;
+  border:1px solid var(--line);
+  background:
+    radial-gradient(400px 220px at 85% 0%,rgba(190,80,255,.45),transparent 70%),
+    radial-gradient(380px 240px at 0% 100%,rgba(110,30,230,.45),transparent 70%),
+    linear-gradient(160deg,#1a0a3c,#0b0519);
+  box-shadow:0 0 40px rgba(150,50,255,.18);
+}
+.hero::before{
+  content:attr(data-mark);position:absolute;left:-4%;right:-4%;top:44%;text-align:center;white-space:nowrap;
+  font:700 clamp(54px,17vw,120px)/1 var(--font-display);letter-spacing:.04em;text-transform:uppercase;
+  color:transparent;-webkit-text-stroke:1px rgba(200,140,255,.35);text-shadow:0 0 30px rgba(170,70,255,.35);pointer-events:none;
+}
+.bolt{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.9}
+.bolt path{fill:none;stroke:#d8a2ff;stroke-width:1.4;filter:drop-shadow(0 0 5px #b44dff);stroke-linecap:round;stroke-linejoin:round;animation:flick 5s infinite}
+.bolt path:nth-child(2){animation-delay:1.7s;stroke-width:1}
+@keyframes flick{0%,86%,100%{opacity:.25}88%{opacity:1}90%{opacity:.3}93%{opacity:.95}}
+.hero>*:not(.bolt){position:relative}
+.hero .pill{margin:0 0 14px;background:rgba(10,4,24,.6)}
+.hero h2{font:700 clamp(26px,6.5vw,38px)/1.1 var(--font-display);margin:0 0 6px;text-shadow:0 2px 14px rgba(0,0,0,.6)}
+.hero p{margin:0;color:#dccdf7;max-width:46ch;text-shadow:0 1px 8px rgba(0,0,0,.7)}
+.stats{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+.stat{display:flex;align-items:center;gap:12px;background:rgba(10,4,24,.7);border:1px solid var(--line);border-radius:14px;padding:11px 18px 11px 14px;backdrop-filter:blur(6px)}
+.stat svg{width:24px;height:24px;color:var(--neon-soft)}
+.stat small{display:block;color:var(--muted);font-size:12px;line-height:1.2}
+.stat b{font:700 22px/1.1 var(--font-display);font-variant-numeric:tabular-nums}
+
+.tools{margin-top:22px;border:1px solid var(--line);border-radius:18px;padding:14px;background:linear-gradient(180deg,rgba(23,11,52,.7),rgba(11,5,25,.7))}
+.search{display:flex;align-items:center;gap:10px;background:#0a0418;border:1px solid var(--line);border-radius:12px;padding:0 14px;height:48px}
+.search:focus-within{border-color:var(--neon);box-shadow:0 0 0 3px rgba(180,77,255,.2),0 0 18px rgba(180,77,255,.3)}
+.search svg{width:20px;height:20px;color:var(--muted)}
+.search input{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--text);font:inherit;font-size:15px}
+.search input::placeholder{color:#6f6296}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.chip{display:inline-flex;align-items:center;gap:7px;background:#0a0418;border:1px solid var(--line);color:#cbbbf0;font-weight:600;font-size:13px;border-radius:10px;padding:9px 16px;transition:.15s}
+.chip:hover{border-color:var(--neon)}
+.chip[aria-pressed="true"]{background:linear-gradient(180deg,#b44dff,#7d22e6);border-color:transparent;color:#fff;box-shadow:0 0 18px var(--glow)}
+.chip svg{width:15px;height:15px}
+
+section.blk{margin-top:30px}
+.blk h3{display:flex;align-items:center;gap:9px;margin:0 0 14px;padding-bottom:10px;border-bottom:1px solid rgba(45,25,99,.8);font:700 20px var(--font-display);letter-spacing:.03em;text-transform:uppercase}
+.blk h3 svg{width:22px;height:22px}
+.blk.gold h3{color:var(--gold);text-shadow:0 0 16px rgba(255,196,77,.35)}
+.blk.mint h3{color:var(--mint);text-shadow:0 0 16px rgba(70,240,192,.3)}
+.blk.violet h3{color:var(--neon-soft);text-shadow:0 0 16px var(--glow)}
+
+.row{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 14px;margin:0 -2px;scrollbar-width:thin;scrollbar-color:var(--neon) transparent}
+.row>.card{flex:0 0 min(41%,185px);scroll-snap-align:start}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.card{
+  min-width:0;display:flex;flex-direction:column;border-radius:16px;overflow:hidden;
+  background:linear-gradient(180deg,#140a30,#0b0519);border:1px solid var(--line);
+  box-shadow:0 0 0 1px rgba(180,77,255,.05),0 10px 30px rgba(0,0,0,.4);transition:transform .2s,box-shadow .2s,border-color .2s;
+}
+.card:hover{transform:translateY(-3px);border-color:var(--neon);box-shadow:0 0 26px rgba(180,77,255,.4),0 12px 30px rgba(0,0,0,.5)}
+.poster{position:relative;aspect-ratio:3/4.2;display:grid;place-items:center;overflow:hidden;background:linear-gradient(150deg,var(--a),var(--b))}
+.pair .poster{aspect-ratio:3/4.5}
+.poster img,.poster video{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover}
+.poster::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(11,5,25,.95));}
+.poster span{font:700 clamp(42px,11vw,66px)/1 var(--font-display);color:rgba(255,255,255,.9);text-shadow:0 0 24px var(--a),0 0 3px #fff;letter-spacing:.02em}
+.poster i{position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.05) 0 2px,transparent 2px 14px)}
+.official{position:absolute;top:10px;right:10px;z-index:2;display:inline-flex;align-items:center;gap:5px;background:#9a3dff;color:#fff;font:700 10.5px var(--font-body);letter-spacing:.05em;padding:5px 9px;border-radius:8px;box-shadow:0 0 14px var(--glow)}
+.official svg{width:12px;height:12px}
+.body{display:flex;flex-direction:column;gap:8px;padding:12px 14px 14px;flex:1}
+.body h4{margin:0;font:700 17px/1.2 var(--font-display);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.meta{display:flex;flex-wrap:wrap;gap:6px}
+.meta span{font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;border-radius:5px;padding:2px 8px;background:#0a0418;border:1px solid var(--line);color:#cdbdf2}
+.meta span:first-child{color:var(--neon-soft);background:rgba(180,77,255,.14);border-color:rgba(180,77,255,.4)}
+.body p{margin:0;color:var(--muted);font-size:12.5px;line-height:1.4;flex:1}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;text-align:center;font-weight:700;font-size:13px;line-height:1.2;border-radius:10px;padding:11px 10px;color:#fff;background:linear-gradient(180deg,#b44dff,#7a1fe0);box-shadow:0 4px 16px rgba(150,50,255,.4);transition:.15s}
+.btn:hover{box-shadow:0 4px 26px rgba(190,90,255,.75)}
+.btn svg{width:15px;height:15px}
+.empty{margin-top:30px;border:1px dashed var(--line);border-radius:16px;text-align:center;padding:48px 16px;color:var(--muted)}
+footer{margin-top:44px;padding-block:24px 110px;text-align:center;font-size:12px;color:var(--muted);border-top:1px solid rgba(45,25,99,.6)}
+
+#music{
+  position:fixed;z-index:45;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));
+  display:inline-flex;align-items:center;gap:9px;border:1px solid var(--neon);border-radius:999px;padding:11px 18px;
+  font-weight:700;font-size:13px;color:var(--neon-soft);background:rgba(12,5,28,.88);backdrop-filter:blur(10px);
+  box-shadow:0 0 22px rgba(180,77,255,.45);opacity:0;pointer-events:none;transition:opacity .5s .6s;
+}
+#music.on{opacity:1;pointer-events:auto}
+#music svg{width:17px;height:17px}
+.eq{display:inline-flex;align-items:flex-end;gap:2px;height:14px}
+.eq u{display:block;width:3px;background:var(--neon-soft);border-radius:1px;animation:eq 1s ease-in-out infinite}
+.eq u:nth-child(2){animation-delay:.25s}.eq u:nth-child(3){animation-delay:.5s}
+@keyframes eq{0%,100%{height:3px}50%{height:14px}}
+#music.paused .eq u{animation:none;height:3px}
+@media (min-width:700px){.row>.card{flex-basis:210px}}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="shield" viewBox="0 0 24 24"><path d="M12 3 4.5 6v5.5c0 4.6 3.1 8.2 7.5 9.5 4.4-1.3 7.5-4.9 7.5-9.5V6L12 3Z"/></symbol>
+  <symbol id="crown" viewBox="0 0 24 24"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 10H5L3 8Z"/><path d="M5 21h14"/></symbol>
+  <symbol id="users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M16 5.2a3 3 0 0 1 0 5.6M18.5 14.8c1.6.8 2.5 2.4 2.5 5.2"/></symbol>
+  <symbol id="eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="out" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+  <symbol id="vol" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4Z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></symbol>
+  <symbol id="mute" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4Z"/><path d="m16 9.5 5 5M21 9.5l-5 5"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="bot" viewBox="0 0 24 24"><rect x="4" y="8" width="16" height="11" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01M9.5 16h5"/></symbol>
+</svg>
+
+<canvas id="sparks" aria-hidden="true"></canvas>
+
+<!-- ========== TELA DE ENTRADA ========== -->
+<div id="splash">
+  <div class="logo"><svg class="i" viewBox="0 0 24 24"><use href="#shield"/></svg></div>
+  <span class="pill"><svg class="i" viewBox="0 0 24 24" style="width:13px;height:13px"><use href="#shield"/></svg><span data-cfg="badge">Portal oficial [UNX]</span></span>
+  <h1 data-cfg="name">UNX União</h1>
+  <p data-cfg="tagline">Acesse os grupos oficiais, canais e bots exclusivos da comunidade.</p>
+  <button class="enter" id="enter" type="button"><span>Entrar na UNX União</span><svg class="i" viewBox="0 0 24 24" style="width:20px;height:20px"><use href="#arrow"/></svg></button>
+  <span class="hint">Ao entrar, uma música começa a tocar. Dá para pausar a qualquer momento.</span>
+  <div class="credit">Site feito por <b data-cfg="author">Seu Nome</b></div>
+</div>
+
+<!-- ========== PORTAL ========== -->
+<div id="app">
+  <header class="top">
+    <div class="wrap">
+      <div class="mark"><svg class="i" viewBox="0 0 24 24"><use href="#shield"/></svg></div>
+      <div class="brand"><span data-cfg="brandShort">UNX União</span><span class="tag" data-cfg="tag">UNX</span></div>
+      <button class="adm" id="admBtn" type="button">ADM</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="hero" id="hero">
+      <svg class="bolt" viewBox="0 0 400 220" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M330 0 318 38 340 44 322 90 346 98 330 150"/>
+        <path d="M40 0 52 30 34 40 58 80 44 96"/>
+      </svg>
+      <span class="pill"><svg class="i" viewBox="0 0 24 24" style="width:14px;height:14px"><use href="#crown"/></svg><span data-cfg="heroBadge">Aliança oficial [UNX]</span></span>
+      <h2 data-cfg="heroTitle">Portal Oficial da UNX União</h2>
+      <p data-cfg="heroText">Conecte-se aos grupos oficiais, canais e bots exclusivos da UNX União.</p>
+      <div class="stats">
+        <div class="stat"><svg class="i" viewBox="0 0 24 24"><use href="#users"/></svg><div><small>Ativos na Rede</small><b id="nActive">0</b></div></div>
+        <div class="stat"><svg class="i" viewBox="0 0 24 24"><use href="#eye"/></svg><div><small>Visitantes</small><b id="nVisits">0</b></div></div>
+      </div>
+    </div>
+
+    <div class="tools">
+      <label class="search" for="q"><svg class="i" viewBox="0 0 24 24"><use href="#search"/></svg>
+        <input id="q" type="search" placeholder="Buscar grupo, canal ou bot..." autocomplete="off"></label>
+      <div class="chips" id="chips">
+        <button class="chip" type="button" data-f="all" aria-pressed="true">Todos</button>
+        <button class="chip" type="button" data-f="grupo" aria-pressed="false">Grupos</button>
+        <button class="chip" type="button" data-f="canal" aria-pressed="false">Canais</button>
+        <button class="chip" type="button" data-f="bot" aria-pressed="false">Bots</button>
+        <button class="chip" type="button" id="recent" aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><use href="#clock"/></svg>Adicionados Recentes</button>
+      </div>
+    </div>
+
+    <div id="sections"></div>
+
+    <footer>© <span id="year"></span> <span data-cfg="name">UNX União</span> — Todos os direitos reservados.</footer>
+  </main>
+</div>
+
+<button id="music" type="button" aria-label="Pausar música">
+  <span class="eq" aria-hidden="true"><u></u><u></u><u></u></span><span id="musicLabel">Pausar Música</span>
+</button>
+
+<script>
+/* =====================================================================
+   CONFIGURAÇÃO — edite aqui para personalizar o site
+   ===================================================================== */
+const CONFIG = {
+  name: "UNX União",
+  brandShort: "UNX União",
+  tag: "UNX",
+  badge: "Portal oficial [UNX]",
+  tagline: "Acesse os grupos oficiais, canais e bots exclusivos da comunidade.",
+  heroBadge: "Aliança oficial [UNX]",
+  heroTitle: "Portal Oficial da UNX União",
+  heroText: "Conecte-se aos grupos oficiais, canais e bots exclusivos da UNX União.",
+  author: "UNX ansiedade",
+  /* Música do site: o arquivo precisa estar na mesma pasta do index.html, com este nome.
+     Se o arquivo não existir, o site toca a trilha synthwave gerada no navegador. */
+  musicFile: "musica.mp3",
+  musicVolume: 0.7,
+  /* Foto do banner do topo. Deixe vazio para usar o fundo neon. Ex.: "img/banner.jpg" */
+  banner: ""
+};
+
+/* Itens de exemplo. Troque os links "#" pelos links reais (WhatsApp, Discord, Telegram...).
+   section: lider | parceiros | grupos | canais | bots   —   type: grupo | canal | bot
+   added: data de inclusão (usada em "Adicionados Recentes")
+   img: (opcional) caminho da foto do card, ex.: img:"img/felix.jpg". Sem img, o card usa o degradê com as iniciais.
+   url: link do grupo/canal, ex.: url:"https://chat.whatsapp.com/CODIGO"                                  */
+const DEFAULT_ITEMS = [
+  {section:"lider", type:"grupo", name:"Fundador Alpha", plat:"WhatsApp", role:"Dono", desc:"Contato direto com o fundador da comunidade.", btn:"Chamar no WhatsApp", url:"#", official:true, a:"#8a2be2", b:"#1a0638", added:"2026-12-01"},
+  {section:"lider", type:"grupo", name:"Recrutamento", plat:"WhatsApp", role:"Recrutamento", desc:"Grupo oficial de recrutamento da comunidade.", btn:"Entrar no Recrutamento", url:"#", official:true, a:"#d6249f", b:"#2a0630", added:"2026-12-02"},
+
+  {section:"parceiros", type:"grupo", name:"Dev Aurora", plat:"WhatsApp", role:"Subdono", desc:"Subdono da comunidade.", btn:"Chamar no WhatsApp", url:"#", official:true, a:"#5b2bff", b:"#0d0630", added:"2026-11-20"},
+  {section:"parceiros", type:"grupo", name:"Suporte UNX", plat:"WhatsApp", role:"Suporte", desc:"Suporte direto com o time. Tire dúvidas e peça ajuda.", btn:"Chamar no WhatsApp", url:"#", official:true, a:"#a23dff", b:"#1d0840", added:"2026-11-22"},
+  {section:"parceiros", type:"grupo", name:"Parceiro Nova", plat:"WhatsApp", role:"Parceiro", desc:"Parceiro da aliança aliada.", btn:"Chamar no WhatsApp", url:"#", official:true, a:"#ff3dc8", b:"#2c0626", added:"2026-11-25"},
+  {section:"parceiros", type:"grupo", name:"Criador Site", plat:"WhatsApp", role:"Dev", desc:"Criador do site e dos bots.", btn:"Chamar no WhatsApp", url:"#", official:true, a:"#7a4dff", b:"#150a3a", added:"2026-12-05"},
+  {section:"parceiros", type:"grupo", name:"Moderação", plat:"WhatsApp", role:"Staff", desc:"Equipe de moderação da comunidade.", btn:"Chamar no WhatsApp", url:"#", official:true, a:"#c04dff", b:"#220a3f", added:"2026-12-08"},
+
+  {section:"grupos", type:"grupo", name:"Chat Geral", plat:"WhatsApp", role:"Grupo", desc:"Grupo oficial de conversa da aliança.", btn:"Entrar no Grupo", url:"#", a:"#9d3cff", b:"#16073a", added:"2026-12-10"},
+  {section:"grupos", type:"grupo", name:"Club dos Sem Nome", plat:"WhatsApp", role:"Grupo", desc:"Aliado da comunidade.", btn:"Entrar no Grupo", url:"#", a:"#e03dff", b:"#2a0840", added:"2026-12-11"},
+  {section:"grupos", type:"grupo", name:"Games Night", plat:"WhatsApp", role:"Grupo", desc:"Partidas e resenha todo fim de semana.", btn:"Entrar no Grupo", url:"#", a:"#6a3dff", b:"#0f0838", added:"2026-12-12"},
+  {section:"grupos", type:"grupo", name:"Trocas e Vendas", plat:"WhatsApp", role:"Grupo", desc:"Aliado da comunidade.", btn:"Entrar no Grupo", url:"#", a:"#b030ff", b:"#1c0638", added:"2026-12-13"},
+  {section:"grupos", type:"grupo", name:"Música & Beats", plat:"WhatsApp", role:"Grupo", desc:"Divulgação de músicas e produtores.", btn:"Entrar no Grupo", url:"#", a:"#ff4dd8", b:"#2a0634", added:"2026-12-14"},
+
+  {section:"canais", type:"canal", name:"Avisos", plat:"WhatsApp", role:"Canal", desc:"Novidades e avisos da comunidade.", btn:"Seguir Canal", url:"#", official:true, a:"#a63dff", b:"#14063a", added:"2026-12-03"},
+  {section:"canais", type:"canal", name:"Novidades", plat:"WhatsApp", role:"Canal", desc:"Aliado da comunidade.", btn:"Seguir Canal", url:"#", a:"#7a2bff", b:"#0e0632", added:"2026-12-09"},
+  {section:"canais", type:"canal", name:"Canal Beta", plat:"WhatsApp", role:"Canal", desc:"Aliado da comunidade.", btn:"Seguir Canal", url:"#", a:"#d23dff", b:"#240a3c", added:"2026-12-15"}
+];
+
+/* ---------- proteção: limpeza de dados ---------- */
+const SEC=["lider","parceiros","grupos","canais","bots"], TYP=["grupo","canal","bot"];
+const esc=v=>String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function safeUrl(u,kind){
+  if(typeof u!=="string") return kind==="link"?"#":"";
+  u=u.trim().slice(0,kind==="img"||kind==="video"?3000000:600);
+  if(kind==="link") return /^https?:\/\/[^\s"'()<>\\]+$/i.test(u)?u:"#";
+  if(/^https?:\/\/[^\s"'()<>\\]+$/i.test(u)) return u;
+  if(kind==="img"&&/^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+\/=]+$/.test(u)) return u;
+  if(kind==="video"&&/^data:video\/(mp4|webm);base64,[A-Za-z0-9+\/=]+$/.test(u)) return u;
+  if(/^(?![a-z][a-z0-9+.-]*:)(?!\/\/)[\w\-./%]+$/i.test(u)&&!u.includes("..")) return u;
+  return "";
+}
+function cleanItem(x,i){
+  if(!x||typeof x!=="object") return null;
+  const s=(v,n)=>typeof v==="string"?v.slice(0,n):"";
+  const col=v=>/^#[0-9a-f]{6}$/i.test(v)?v:"#7a2bff";
+  const it={id:s(x.id,40).replace(/[^\w-]/g,"")||"d"+i, section:SEC.includes(x.section)?x.section:"grupos", type:TYP.includes(x.type)?x.type:"grupo",
+    name:s(x.name,60)||"Sem nome", plat:s(x.plat,20)||"WhatsApp", role:s(x.role,24), desc:s(x.desc,200), btn:s(x.btn,40)||"Abrir",
+    url:safeUrl(x.url,"link"), official:!!x.official, a:col(x.a), b:col(x.b), added:/^\d{4}-\d{2}-\d{2}$/.test(x.added)?x.added:"2026-01-01"};
+  const im=safeUrl(x.img,"img"); if(im) it.img=im;
+  const vd=safeUrl(x.video,"video"); if(vd) it.video=vd;
+  return it;
+}
+const cleanAll=a=>a.map(cleanItem).filter(Boolean);
+
+const SECTIONS = [
+  {id:"lider", title:"Liderança & Recrutamento", cls:"gold", icon:"crown", layout:"pair"},
+  {id:"parceiros", title:"Parceiros & Subdonos", cls:"mint", icon:"users", layout:"row"},
+  {id:"grupos", title:"Grupos", cls:"violet", icon:"users", layout:"row"},
+  {id:"canais", title:"Canais", cls:"violet", icon:"vol", layout:"row"},
+  {id:"bots", title:"Bots", cls:"violet", icon:"bot", layout:"row"}
+];
+
+/* ---------- textos da configuração ---------- */
+document.querySelectorAll("[data-cfg]").forEach(el=>{ const v=CONFIG[el.dataset.cfg]; if(v) el.textContent=v; });
+document.getElementById("hero").dataset.mark = CONFIG.name.split(" ")[0];
+if(CONFIG.banner){const h=document.getElementById("hero");h.style.background=`linear-gradient(rgba(7,3,15,.45),rgba(7,3,15,.8)),url("${CONFIG.banner}") center/cover`}
+document.getElementById("year").textContent = new Date().getFullYear();
+let ITEMS = (()=>{try{const s=localStorage.getItem("hub_items");if(s){const a=JSON.parse(s);if(Array.isArray(a))return cleanAll(a)}}catch(e){}return cleanAll(DEFAULT_ITEMS)})();
+document.getElementById("nActive").textContent = ITEMS.length;
+try{
+  const n = (parseInt(localStorage.getItem("hub_visits")||"0",10)||0)+1;
+  localStorage.setItem("hub_visits", n);
+  document.getElementById("nVisits").textContent = n;
+}catch(e){ document.getElementById("nVisits").textContent = 1; }
+
+/* ---------- cards, busca e filtros ---------- */
+const state = {f:"all", q:"", recent:false};
+const $ = s=>document.querySelector(s);
+const ic = (id,extra="")=>`<svg class="i" viewBox="0 0 24 24" ${extra}><use href="#${id}"/></svg>`;
+const initials = n=>n.replace(/[^\p{L}\p{N} ]/gu,"").split(" ").filter(Boolean).slice(0,2).map(w=>w[0]).join("").toUpperCase();
+
+function card(it){
+  const link=safeUrl(it.url,"link");
+  const media = it.video ? `<video src="${esc(it.video)}"${it.img?` poster="${esc(it.img)}"`:""} muted autoplay loop playsinline></video>`
+    : it.img ? `<img src="${esc(it.img)}" alt="${esc(it.name)}" loading="lazy" referrerpolicy="no-referrer">`
+    : `<span>${esc(initials(it.name))}</span>`;
+  return `<article class="card">
+    <div class="poster" style="--a:${esc(it.a)};--b:${esc(it.b)}"><i></i>
+      ${it.official?`<span class="official" style="position:absolute;font-size:10.5px;font-family:var(--font-body);text-shadow:none">${ic("crown")}OFICIAL</span>`:""}
+      ${media}</div>
+    <div class="body">
+      <h4 title="${esc(it.name)}">${esc(it.name)}</h4>
+      <div class="meta"><span>${esc(it.plat)}</span><span>${esc(it.role)}</span></div>
+      <p>${esc(it.desc)}</p>
+      <a class="btn" href="${esc(link)}" target="_blank" rel="noopener noreferrer nofollow">${ic("out")}${esc(it.btn)}</a>
+    </div></article>`;
+}
+function render(){
+  const q = state.q.trim().toLowerCase();
+  let list = ITEMS.filter(it=>(state.f==="all"||it.type===state.f) && (!q || (it.name+" "+it.desc+" "+it.role+" "+it.plat).toLowerCase().includes(q)));
+  if(state.recent) list = [...list].sort((a,b)=>b.added.localeCompare(a.added));
+  let html = "";
+  SECTIONS.forEach(s=>{
+    const items = list.filter(i=>i.section===s.id);
+    if(!items.length) return;
+    const count = (s.id==="lider") ? "" : ` (${items.length})`;
+    html += `<section class="blk ${s.cls}"><h3>${ic(s.icon)}${s.title}${count}</h3>
+      <div class="${s.layout}">${items.map(card).join("")}</div></section>`;
+  });
+  $("#sections").innerHTML = html || `<div class="empty">Nenhum item encontrado com esse filtro.</div>`;
+}
+$("#q").addEventListener("input",e=>{state.q=e.target.value;render()});
+document.querySelectorAll(".chip[data-f]").forEach(b=>b.addEventListener("click",()=>{
+  state.f=b.dataset.f;
+  document.querySelectorAll(".chip[data-f]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));
+  render();
+}));
+$("#recent").addEventListener("click",e=>{
+  state.recent=!state.recent; e.currentTarget.setAttribute("aria-pressed",String(state.recent)); render();
+});
+render();
+
+/* ---------- partículas roxas caindo ---------- */
+(function(){
+  const c=$("#sparks"), x=c.getContext("2d"); let W,H,P=[];
+  const size=()=>{const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0)};
+  size(); addEventListener("resize",size);
+  const mk=(top)=>({x:Math.random()*W,y:top?-20:Math.random()*H,r:3+Math.random()*8,v:.3+Math.random()*.8,s:Math.random()*Math.PI*2,o:.45+Math.random()*.5,h:275+Math.random()*35});
+  for(let i=0;i<42;i++)P.push(mk(false));
+  (function loop(t){
+    x.clearRect(0,0,W,H);
+    for(const p of P){
+      p.y+=p.v; p.x+=Math.sin(t/1800+p.s)*.35;
+      if(p.y>H+24){Object.assign(p,mk(true))}
+      x.shadowBlur=14; x.shadowColor=`hsl(${p.h} 100% 60%)`; x.fillStyle=`hsla(${p.h},100%,72%,${p.o})`;
+      if(p.r<6){ x.beginPath(); x.arc(p.x,p.y,p.r/2.4,0,7); x.fill(); }
+      else { x.save(); x.translate(p.x,p.y); x.rotate(p.s+t/5000*p.v);
+        x.font=(p.r*2)+"px sans-serif"; x.textAlign="center"; x.textBaseline="middle"; x.fillText("\u2744",0,0); x.restore(); }
+    }
+    requestAnimationFrame(loop);
+  })(0);
+})();
+
+/* ---------- música ---------- */
+const Music = (function(){
+  let ctx, master, timer, step=0, next=0, playing=false, el=null;
+  const BPM=94, SD=60/BPM/4;
+  const CH=[{r:110.00,t:[0,3,7,12]},{r:87.31,t:[0,4,7,12]},{r:130.81,t:[0,4,7,12]},{r:98.00,t:[0,4,7,12]}]; // Am F C G
+  const ARP=[0,1,2,3,2,1,2,3,0,1,2,3,2,3,1,2];
+  const hz=(r,s)=>r*Math.pow(2,s/12);
+  let noise;
+  function env(g,t,a,d,peak){g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+a);g.gain.exponentialRampToValueAtTime(0.0001,t+a+d)}
+  function tone(type,f,t,a,d,peak,dest,cut){
+    const o=ctx.createOscillator(),g=ctx.createGain(),fl=ctx.createBiquadFilter();
+    o.type=type;o.frequency.value=f;fl.type="lowpass";fl.frequency.value=cut||3000;
+    env(g,t,a,d,peak);o.connect(fl);fl.connect(g);g.connect(dest);o.start(t);o.stop(t+a+d+.05);
+  }
+  function kick(t){
+    const o=ctx.createOscillator(),g=ctx.createGain();
+    o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(40,t+.14);
+    g.gain.setValueAtTime(.9,t);g.gain.exponentialRampToValueAtTime(.0001,t+.28);
+    o.connect(g);g.connect(master);o.start(t);o.stop(t+.3);
+  }
+  function hat(t,open){
+    const s=ctx.createBufferSource(),g=ctx.createGain(),f=ctx.createBiquadFilter();
+    s.buffer=noise;f.type="highpass";f.frequency.value=7500;
+    g.gain.setValueAtTime(open?.16:.09,t);g.gain.exponentialRampToValueAtTime(.0001,t+(open?.16:.05));
+    s.connect(f);f.connect(g);g.connect(master);s.start(t);s.stop(t+.2);
+  }
+  function clap(t){
+    const s=ctx.createBufferSource(),g=ctx.createGain(),f=ctx.createBiquadFilter();
+    s.buffer=noise;f.type="bandpass";f.frequency.value=1800;f.Q.value=.8;
+    g.gain.setValueAtTime(.35,t);g.gain.exponentialRampToValueAtTime(.0001,t+.22);
+    s.connect(f);f.connect(g);g.connect(master);g.connect(sendIn);s.start(t);s.stop(t+.25);
+  }
+  let sendIn;
+  function schedule(s,t){
+    const bar=Math.floor(s/16), ch=CH[bar%4], k=s%16;
+    if(k%4===0) kick(t);
+    if(k%4===2) hat(t,true); else hat(t,false);
+    if(k===4||k===12) clap(t);
+    if(k%2===0) tone("sawtooth",ch.r,t,.01,SD*1.7,.2,master,500+ (k%4===0?500:0));
+    tone("square",hz(ch.r*2,ch.t[ARP[k]]),t,.005,SD*1.3,.07,sendIn,2600);
+    if(k===0) ch.t.slice(0,3).forEach((n,i)=>{
+      [-7,7].forEach(d=>{const o=ctx.createOscillator(),g=ctx.createGain(),f=ctx.createBiquadFilter();
+        o.type="sawtooth";o.frequency.value=hz(ch.r*2,n);o.detune.value=d;f.type="lowpass";f.frequency.value=900;
+        g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.045,t+SD*5);g.gain.linearRampToValueAtTime(.0001,t+SD*16);
+        o.connect(f);f.connect(g);g.connect(master);o.start(t);o.stop(t+SD*16+.1)});
+    });
+  }
+  function tick(){ while(next<ctx.currentTime+.3){schedule(step,next);next+=SD;step++} }
+  function initSynth(){
+    ctx=new (window.AudioContext||window.webkitAudioContext)();
+    master=ctx.createGain();master.gain.value=0;
+    const comp=ctx.createDynamicsCompressor();master.connect(comp);comp.connect(ctx.destination);
+    sendIn=ctx.createGain();sendIn.gain.value=1;sendIn.connect(master);
+    const dl=ctx.createDelay(1),fb=ctx.createGain(),wet=ctx.createGain();
+    dl.delayTime.value=SD*3;fb.gain.value=.38;wet.gain.value=.45;
+    sendIn.connect(dl);dl.connect(fb);fb.connect(dl);dl.connect(wet);wet.connect(master);
+    noise=ctx.createBuffer(1,ctx.sampleRate*.5,ctx.sampleRate);
+    const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+    next=ctx.currentTime+.1;timer=setInterval(tick,60);
+  }
+  async function start(){
+    let ok=false;
+    if(CONFIG.musicFile){
+      try{
+        if(!el){el=new Audio(CONFIG.musicFile);el.loop=true;el.volume=CONFIG.musicVolume}
+        await el.play();ok=true;
+      }catch(e){el=null}
+    }
+    if(!ok){
+      try{
+        if(!ctx) initSynth();
+        await ctx.resume();
+        master.gain.cancelScheduledValues(ctx.currentTime);
+        master.gain.setValueAtTime(master.gain.value,ctx.currentTime);
+        master.gain.linearRampToValueAtTime(.55*CONFIG.musicVolume/.7,ctx.currentTime+2.5);
+        ok=true;
+      }catch(e){ok=false}
+    }
+    playing=ok;
+    return playing;
+  }
+  async function stop(){
+    if(el) el.pause();
+    else if(ctx){
+      master.gain.cancelScheduledValues(ctx.currentTime);
+      master.gain.setValueAtTime(master.gain.value,ctx.currentTime);
+      master.gain.linearRampToValueAtTime(0,ctx.currentTime+.4);
+      setTimeout(()=>{ if(!playing) ctx.suspend() },500);
+    }
+    playing=false;
+  }
+  return {start,stop,get playing(){return playing}};
+})();
+
+const btn=$("#music"), label=$("#musicLabel");
+function paint(){ btn.classList.toggle("paused",!Music.playing); label.textContent = Music.playing?"Pausar Música":"Tocar Música"; btn.setAttribute("aria-label",label.textContent) }
+btn.addEventListener("click",async()=>{ if(Music.playing) await Music.stop(); else await Music.start(); paint() });
+
+$("#enter").addEventListener("click",async()=>{
+  await Music.start();               // o clique é o que libera o áudio no navegador
+  paint();
+  $("#splash").classList.add("out");
+  $("#app").classList.add("on");
+  btn.classList.add("on");
+  scrollTo(0,0);
+});
+</script>
+
+<!-- ========== PAINEL ADM ========== -->
+<style>
+#admPanel{position:fixed;inset:0;z-index:80;background:#06020e;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+#admPanel[hidden]{display:none}
+.aw{width:100%;min-width:0;max-width:640px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-left,0px)) calc(40px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-right,0px))}
+.ah{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.ah h2{margin:0;font:700 22px var(--font-display);text-transform:uppercase;letter-spacing:.04em;text-shadow:0 0 18px var(--glow)}
+.ab{border:1px solid var(--line);background:#0a0418;color:var(--text);border-radius:10px;padding:10px 16px;font-weight:600;font-size:13px}
+.ab:hover{border-color:var(--neon)}
+.ab.pri{background:linear-gradient(180deg,#b44dff,#7a1fe0);border-color:transparent;box-shadow:0 0 16px var(--glow)}
+.ab.danger{border-color:#7a2040;color:#ff8fb0}
+.ac{min-width:0;border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:16px;background:linear-gradient(180deg,rgba(23,11,52,.7),rgba(11,5,25,.7))}
+.ac h3{margin:0 0 12px;font:700 16px var(--font-display);text-transform:uppercase;color:var(--neon-soft);letter-spacing:.04em}
+.ac p{margin:0 0 12px;color:var(--muted);font-size:13px}
+.af{display:grid;gap:12px}
+.af label{display:grid;gap:5px;font-size:12px;font-weight:600;color:var(--muted)}
+.af input[type=text],.af input[type=url],.af input[type=password],.af select,.af textarea{width:100%;min-width:0;background:#0a0418;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:11px 12px;font:inherit;font-size:15px}
+.af textarea{min-height:64px;resize:vertical}
+.af input:focus,.af select:focus,.af textarea:focus{outline:0;border-color:var(--neon);box-shadow:0 0 0 3px rgba(180,77,255,.2)}
+.af input[type=file]{font-size:13px;color:var(--muted);width:100%;max-width:100%;min-width:0}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.two>*{min-width:0}
+.af>*{min-width:0}
+.af select{text-overflow:ellipsis}
+.af .chk{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--text)}
+.af .chk input{width:18px;height:18px;accent-color:#b44dff}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.arow{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid rgba(45,25,99,.6)}
+.arow:first-child{border-top:0}
+.arow .th{width:46px;height:46px;border-radius:10px;object-fit:cover;flex:none;background:linear-gradient(150deg,var(--a),var(--b))}
+.arow .nm{flex:1;min-width:0}
+.arow b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.arow small{color:var(--muted)}
+.arow .bs{display:flex;gap:8px;flex:none}
+.arow .ab{padding:8px 12px}
+.prev{display:block;max-width:140px;max-height:140px;border-radius:10px;border:1px solid var(--line);margin-top:6px}
+#admMsg{position:sticky;top:env(safe-area-inset-top,0px);z-index:6;min-height:20px;font-size:13px;color:var(--mint);background:#06020e;padding:8px 0;margin-bottom:8px}
+#admMsg:not(:empty){border-bottom:1px solid var(--line)}
+#admMsg.err{color:#ff8fb0}
+#exp,#imp{width:100%;min-height:90px;background:#0a0418;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px;font:12px/1.4 ui-monospace,monospace;margin-bottom:10px}
+</style>
+
+<div id="admPanel" hidden>
+  <div class="aw">
+    <div class="ah"><h2>Painel ADM</h2><button class="ab" id="admClose" type="button">Fechar</button></div>
+
+    <div id="admLock" class="ac af">
+      <h3 id="lockTitle">Entrar</h3>
+      <label>Senha<input id="admPass" type="password" autocomplete="off" placeholder="Senha do ADM"></label>
+      <label id="admPass2Wrap" hidden>Repita a senha<input id="admPass2" type="password" autocomplete="off"></label>
+      <div id="lockHint" style="color:var(--muted);font-size:12px"></div>
+      <button class="ab pri" id="admGo" type="button">Entrar</button>
+      <div id="lockMsg" style="color:#ff8fb0;font-size:13px"></div>
+    </div>
+
+    <div id="admMain" hidden>
+      <div id="admMsg" role="status"></div>
+
+      <div class="ac">
+        <h3 id="formTitle">Adicionar item</h3>
+        <form class="af" id="itemForm">
+          <label>Nome<input id="fName" type="text" required placeholder="Ex.: Chat Geral"></label>
+          <div class="two">
+            <label>Tipo<select id="fType"><option value="grupo">Grupo</option><option value="canal">Canal</option><option value="bot">Bot</option></select></label>
+            <label>Onde aparece<select id="fSection">
+              <option value="lider">Liderança &amp; Recrutamento</option><option value="parceiros">Parceiros &amp; Subdonos</option>
+              <option value="grupos">Grupos</option><option value="canais">Canais</option><option value="bots">Bots</option></select></label>
+          </div>
+          <div class="two">
+            <label>Plataforma<input id="fPlat" type="text" value="WhatsApp"></label>
+            <label>Etiqueta (cargo)<input id="fRole" type="text" placeholder="Ex.: Grupo, Dono, Parceiro"></label>
+          </div>
+          <label>Descrição<textarea id="fDesc" placeholder="Texto curto que aparece no card"></textarea></label>
+          <div class="two">
+            <label>Texto do botão<input id="fBtn" type="text" placeholder="Ex.: Entrar no Grupo"></label>
+            <label>Link<input id="fUrl" type="url" placeholder="https://chat.whatsapp.com/..."></label>
+          </div>
+          <label>Foto do card<input id="fImg" type="file" accept="image/*"></label>
+          <div id="imgBox" hidden><img id="imgPrev" class="prev" alt="Prévia da foto"><button class="ab danger" id="imgDel" type="button" style="margin-top:8px">Remover foto</button></div>
+          <label>Ou link da foto (https://... ou img/foto.jpg)<input id="fImgUrl" type="text" placeholder="https://site.com/foto.jpg"></label>
+          <label>Vídeo do card (link .mp4 ou arquivo pequeno)<input id="fVideoUrl" type="text" placeholder="video/clipe.mp4 ou https://..."></label>
+          <label>Ou escolher vídeo de até 2,5 MB<input id="fVideoFile" type="file" accept="video/*"></label>
+          <label class="chk"><input id="fOfficial" type="checkbox"> Mostrar selo OFICIAL</label>
+          <div class="btns">
+            <button class="ab pri" type="submit" id="fSave">Salvar item</button>
+            <button class="ab" type="button" id="fCancel" hidden>Cancelar edição</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="ac">
+        <h3>Itens (<span id="cnt">0</span>)</h3>
+        <div id="admList"></div>
+      </div>
+
+      <div class="ac">
+        <h3>Aparência</h3>
+        <div class="af">
+          <label>Logo (tela de entrada e topo)<input id="cLogo" type="file" accept="image/*"></label>
+          <label>Foto do banner do topo<input id="cBanner" type="file" accept="image/*"></label>
+          <div class="btns">
+            <button class="ab danger" id="cLogoDel" type="button">Remover logo</button>
+            <button class="ab danger" id="cBannerDel" type="button">Remover banner</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="ac">
+        <h3>Segurança</h3>
+        <div class="af">
+          <label>Nova senha<input id="pwNew" type="password" autocomplete="new-password"></label>
+          <label>Repita a nova senha<input id="pwNew2" type="password" autocomplete="new-password"></label>
+          <div class="btns"><button class="ab pri" id="pwSave" type="button">Alterar senha</button><button class="ab" id="admLogout" type="button">Sair do ADM</button></div>
+        </div>
+      </div>
+
+      <div class="ac">
+        <h3>Publicar no site</h3>
+        <p>Envia tudo direto para o GitHub, e a Vercel atualiza o site em cerca de 1 minuto. Configure uma vez e depois é só tocar em Publicar agora.</p>
+        <div class="af">
+          <label>Repositório (dono/nome)<input id="ghRepo" type="text" placeholder="meuusuario/unx-uniao" autocapitalize="off" autocomplete="off" spellcheck="false"></label>
+          <div class="two">
+            <label>Branch<input id="ghBranch" type="text" value="main" autocapitalize="off" autocomplete="off"></label>
+            <label>Token do GitHub<input id="ghToken" type="password" autocomplete="off" placeholder="github_pat_..."></label>
+          </div>
+          <div class="btns">
+            <button class="ab" id="ghSave" type="button">Salvar configuração</button>
+            <button class="ab pri" id="ghPublish" type="button">Publicar agora</button>
+            <button class="ab" id="ghLoad" type="button">Carregar do site</button>
+          </div>
+          <div id="ghStatus" role="status" style="font-size:13px;color:var(--muted)"></div>
+        </div>
+      </div>
+
+      <div class="ac">
+        <h3>Publicar manualmente (plano B)</h3>
+        <p>O que você muda aqui fica salvo só neste aparelho. Para os visitantes verem, baixe o <b>data.json</b>, coloque na mesma pasta do <b>index.html</b> do site e suba de novo na Vercel.</p>
+        <div class="btns" style="margin-bottom:12px">
+          <button class="ab pri" id="xDown" type="button">Baixar data.json</button>
+          <button class="ab" id="xCopy" type="button">Copiar dados</button>
+        </div>
+        <textarea id="exp" readonly placeholder="Os dados aparecem aqui depois de baixar ou copiar."></textarea>
+        <p style="margin-top:6px">Importar dados de um data.json (cole o conteúdo):</p>
+        <textarea id="imp" placeholder='{"items":[...],"cfg":{...}}'></textarea>
+        <label style="display:grid;gap:5px;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:10px">Ou escolher o arquivo data.json<input id="impFile" type="file" accept=".json,application/json,text/plain" style="max-width:100%;width:100%;font-size:13px"></label>
+        <div class="btns">
+          <button class="ab" id="xImp" type="button">Importar</button>
+          <button class="ab danger" id="xReset" type="button">Restaurar padrão</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const $=s=>document.querySelector(s);
+  const PAL=[["#8a2be2","#1a0638"],["#d6249f","#2a0630"],["#5b2bff","#0d0630"],["#a23dff","#1d0840"],["#ff3dc8","#2c0626"],["#7a4dff","#150a3a"],["#c04dff","#220a3f"]];
+  const BTN={grupo:"Entrar no Grupo",canal:"Seguir Canal",bot:"Usar Bot"};
+  const cfgSafe=c=>{const o={};c=c||{};const b=safeUrl(c.banner,"img"),l=safeUrl(c.logo,"img");if(b)o.banner=b;if(l)o.logo=l;return o};
+  const CFGX=(()=>{try{return cfgSafe(JSON.parse(localStorage.getItem("hub_cfg")||"{}"))}catch(e){return {}}})();
+  let authed=false, editing=null, curImg="", curVideo="";
+  ITEMS.forEach((x,i)=>{ if(!x.id) x.id="d"+i; });
+
+  const logoEl=$(".logo"), markEl=$(".mark"), heroEl=$("#hero");
+  const logoOrig=logoEl.innerHTML, markOrig=markEl.innerHTML;
+
+  function msg(t,err){const m=$("#admMsg");m.textContent=t||"";m.className=err?"err":"";}
+  function persist(){
+    try{localStorage.setItem("hub_items",JSON.stringify(ITEMS));localStorage.setItem("hub_cfg",JSON.stringify(CFGX));return true}
+    catch(e){msg("Não deu para salvar: a memória do navegador encheu. Use fotos menores ou coloque os arquivos na pasta do site.",1);return false}
+  }
+  function applyCfg(){
+    const ban=CFGX.banner||CONFIG.banner;
+    heroEl.style.background = ban ? `linear-gradient(rgba(7,3,15,.45),rgba(7,3,15,.8)),url("${ban}") center/cover` : "";
+    const im=u=>`<img src="${u}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:inherit">`;
+    logoEl.style.overflow=markEl.style.overflow="hidden";
+    logoEl.innerHTML = CFGX.logo ? im(CFGX.logo) : logoOrig;
+    markEl.innerHTML = CFGX.logo ? im(CFGX.logo) : markOrig;
+  }
+  function list(){
+    $("#cnt").textContent=ITEMS.length;
+    $("#admList").innerHTML = ITEMS.map(it=>{
+      const th = it.img ? `<img class="th" src="${esc(it.img)}" alt="">` : `<span class="th" style="--a:${it.a};--b:${it.b}"></span>`;
+      return `<div class="arow">${th}<div class="nm"><b>${esc(it.name)}</b><small>${esc(it.section)} · ${esc(it.type)}${it.video?" · vídeo":""}</small></div>
+        <div class="bs"><button class="ab" type="button" data-act="edit" data-id="${esc(it.id)}">Editar</button>
+        <button class="ab danger" type="button" data-act="del" data-id="${esc(it.id)}">Excluir</button></div></div>`;
+    }).join("") || "<p>Nenhum item ainda.</p>";
+  }
+  function after(){ $("#nActive").textContent=ITEMS.length; render(); list(); applyCfg(); }
+
+  /* ----- imagens ----- */
+  async function readImg(file,max,png){
+    let src,w,h;
+    try{ const bm=await createImageBitmap(file,{imageOrientation:"from-image"}); src=bm;w=bm.width;h=bm.height }
+    catch(e){
+      const url=await new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.onerror=rej;fr.readAsDataURL(file)});
+      const im=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url});
+      src=im;w=im.naturalWidth;h=im.naturalHeight;
+    }
+    if(!w||!h) throw new Error("vazia");
+    const k=Math.min(1,max/w),c=document.createElement("canvas");
+    c.width=Math.round(w*k);c.height=Math.round(h*k);
+    const g=c.getContext("2d"); if(!png){g.fillStyle="#000";g.fillRect(0,0,c.width,c.height)}
+    g.drawImage(src,0,0,c.width,c.height);
+    if(src.close) src.close();
+    return png?c.toDataURL("image/png"):c.toDataURL("image/jpeg",.82);
+  }
+  const imgErr=f=>/hei[cf]/i.test((f.type||"")+" "+f.name)?"Esse formato (HEIC) o navegador não abre. Salve a foto como JPG ou PNG, ou use o campo de link da foto.":"Não consegui ler essa foto. Tente outra, ou use o campo de link da foto."
+  function readRaw(file){return new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.onerror=rej;fr.readAsDataURL(file)})}
+  function showImg(){ const b=$("#imgBox"); b.hidden=!curImg; if(curImg) $("#imgPrev").src=curImg; }
+
+  /* ----- formulário ----- */
+  function resetForm(){
+    editing=null;curImg="";curVideo="";
+    $("#itemForm").reset(); $("#fPlat").value="WhatsApp";
+    $("#formTitle").textContent="Adicionar item"; $("#fSave").textContent="Salvar item"; $("#fCancel").hidden=true; showImg();
+  }
+  $("#fImg").addEventListener("change",async e=>{
+    const f=e.target.files[0]; if(!f) return;
+    if(f.size>25e6){e.target.value="";msg("Foto grande demais (máximo 25 MB).",1);return}
+    msg("Processando a foto...");
+    try{curImg=await readImg(f,640,false);showImg();msg("Foto pronta. Role até o fim do formulário e clique em Salvar item.")}
+    catch(x){e.target.value="";curImg="";showImg();msg(imgErr(f),1)}
+  });
+  $("#imgDel").addEventListener("click",()=>{curImg="";$("#fImg").value="";showImg()});
+  $("#fVideoFile").addEventListener("change",async e=>{
+    const f=e.target.files[0]; if(!f) return;
+    if(!/^video\/(mp4|webm)$/.test(f.type)){e.target.value="";msg("Use um vídeo MP4 ou WebM.",1);return}
+    if(f.size>2.5e6){ e.target.value=""; msg("Vídeo grande demais para guardar aqui. Coloque o arquivo na pasta video/ do site e escreva o caminho no campo de link, ex.: video/clipe.mp4",1); return; }
+    try{curVideo=await readRaw(f);$("#fVideoUrl").value="";msg("Vídeo pronto. Clique em Salvar item.")}catch(x){msg("Não consegui ler esse vídeo.",1)}
+  });
+  $("#itemForm").addEventListener("submit",e=>{
+    e.preventDefault();
+    const type=$("#fType").value, old=ITEMS.find(x=>x.id===editing), pal=PAL[Math.floor(Math.random()*PAL.length)];
+    const it={
+      id:editing||("i"+Date.now()), section:$("#fSection").value, type,
+      name:$("#fName").value.trim(), plat:$("#fPlat").value.trim()||"WhatsApp",
+      role:$("#fRole").value.trim()||(type==="grupo"?"Grupo":type==="canal"?"Canal":"Bot"),
+      desc:$("#fDesc").value.trim(), btn:$("#fBtn").value.trim()||BTN[type], url:$("#fUrl").value.trim()||"#",
+      official:$("#fOfficial").checked, a:old?old.a:pal[0], b:old?old.b:pal[1],
+      added:old?old.added:new Date().toISOString().slice(0,10)
+    };
+    const imgU=curImg||$("#fImgUrl").value.trim();
+    if($("#fImgUrl").value.trim()&&!curImg&&!safeUrl(imgU,"img")){msg("Link da foto inválido. Use https://... ou um caminho como img/foto.jpg",1);return}
+    if(imgU) it.img=imgU;
+    const vid=curVideo||$("#fVideoUrl").value.trim(); if(vid) it.video=vid;
+    if($("#fUrl").value.trim()&&safeUrl(it.url,"link")==="#"){msg("Link inválido. Ele precisa começar com https://",1);return}
+    const ci=cleanItem(it); if(!ci){msg("Dados inválidos.",1);return}
+    if(old) ITEMS[ITEMS.indexOf(old)]=ci; else ITEMS.push(ci);
+    if(persist()){ after(); msg(old?"Item atualizado.":"Item adicionado."); resetForm(); }
+  });
+  $("#fCancel").addEventListener("click",()=>{resetForm();msg("")});
+
+  $("#admList").addEventListener("click",e=>{
+    const b=e.target.closest("button[data-act]"); if(!b) return;
+    const it=ITEMS.find(x=>x.id===b.dataset.id); if(!it) return;
+    if(b.dataset.act==="del"){
+      if(!b.dataset.sure){b.dataset.sure=1;b.textContent="Confirmar?";setTimeout(()=>{b.dataset.sure="";b.textContent="Excluir"},3000);return}
+      ITEMS.splice(ITEMS.indexOf(it),1); if(persist()){after();msg("Item excluído.")}
+    }else{
+      editing=it.id;curImg=(it.img&&it.img.startsWith("data:"))?it.img:"";curVideo=(it.video&&it.video.startsWith("data:"))?it.video:"";
+      $("#fName").value=it.name;$("#fType").value=it.type;$("#fSection").value=it.section;$("#fPlat").value=it.plat;
+      $("#fRole").value=it.role;$("#fDesc").value=it.desc;$("#fBtn").value=it.btn;$("#fUrl").value=it.url==="#"?"":it.url;
+      $("#fVideoUrl").value=(it.video&&!it.video.startsWith("data:"))?it.video:"";$("#fOfficial").checked=!!it.official;$("#fImgUrl").value=(it.img&&!it.img.startsWith("data:"))?it.img:"";
+      $("#formTitle").textContent="Editando: "+it.name;$("#fSave").textContent="Salvar alterações";$("#fCancel").hidden=false;showImg();
+      $("#itemForm").scrollIntoView({behavior:"smooth",block:"start"});
+    }
+  });
+
+  /* ----- aparência ----- */
+  $("#cLogo").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;if(f.size>25e6){msg("Imagem grande demais (máximo 25 MB).",1);return}try{CFGX.logo=await readImg(f,256,true);if(persist()){applyCfg();msg("Logo atualizado.")}}catch(x){msg(imgErr(f),1)}});
+  $("#cBanner").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;if(f.size>25e6){msg("Imagem grande demais (máximo 25 MB).",1);return}try{CFGX.banner=await readImg(f,900,false);if(persist()){applyCfg();msg("Banner atualizado.")}}catch(x){msg(imgErr(f),1)}});
+  $("#cLogoDel").addEventListener("click",()=>{delete CFGX.logo;persist();applyCfg();msg("Logo removido.")});
+  $("#cBannerDel").addEventListener("click",()=>{delete CFGX.banner;persist();applyCfg();msg("Banner removido.")});
+
+  /* ----- dados ----- */
+  const dataText=()=>JSON.stringify({items:ITEMS,cfg:CFGX},null,1);
+  $("#xDown").addEventListener("click",()=>{
+    const t=dataText(); $("#exp").value=t;
+    try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"application/json"}));a.download="data.json";document.body.appendChild(a);a.click();a.remove();msg("data.json baixado. Se não baixou, copie o texto da caixa abaixo e salve como data.json.")}
+    catch(e){msg("Copie o texto da caixa abaixo e salve como data.json.",1)}
+  });
+  $("#xCopy").addEventListener("click",async()=>{
+    const t=dataText(); $("#exp").value=t;
+    try{await navigator.clipboard.writeText(t);msg("Dados copiados.")}catch(e){$("#exp").select();msg("Selecionei o texto na caixa. Copie manualmente.",1)}
+  });
+  function doImport(raw){
+    raw=String(raw||"").replace(/^\uFEFF/,"").trim();
+    if(!raw){msg("Cole o conteúdo do data.json na caixa primeiro, ou escolha o arquivo.",1);return}
+    let d;
+    try{ d=JSON.parse(raw) }
+    catch(e){
+      try{ d=JSON.parse(raw.slice(raw.indexOf("{"),raw.lastIndexOf("}")+1)) }
+      catch(e2){ msg("O texto está incompleto ou cortado. Use \"Copiar dados\" e cole tudo, ou escolha o arquivo data.json.",1);return }
+    }
+    if(!d||!Array.isArray(d.items)){msg("Esse arquivo não tem a lista \"items\" de um data.json.",1);return}
+    try{
+      ITEMS=cleanAll(d.items);
+      Object.keys(CFGX).forEach(k=>delete CFGX[k]); Object.assign(CFGX,cfgSafe(d.cfg));
+      if(persist()){after();msg("Dados importados: "+ITEMS.length+" itens.");$("#imp").value=""}
+    }catch(e){msg("Erro ao importar: "+e.message,1)}
+  }
+  $("#xImp").addEventListener("click",()=>doImport($("#imp").value));
+  $("#impFile").addEventListener("change",e=>{
+    const f=e.target.files[0]; if(!f) return;
+    if(f.size>20e6){msg("Arquivo grande demais.",1);return}
+    const fr=new FileReader();fr.onload=()=>{doImport(fr.result);e.target.value=""};fr.onerror=()=>msg("Não consegui abrir esse arquivo.",1);fr.readAsText(f);
+  });
+  $("#xReset").addEventListener("click",e=>{
+    const b=e.currentTarget;
+    if(!b.dataset.sure){b.dataset.sure=1;b.textContent="Confirmar restaurar?";setTimeout(()=>{b.dataset.sure="";b.textContent="Restaurar padrão"},3000);return}
+    try{localStorage.removeItem("hub_items");localStorage.removeItem("hub_cfg")}catch(x){}
+    ITEMS=cleanAll(DEFAULT_ITEMS);Object.keys(CFGX).forEach(k=>delete CFGX[k]);
+    b.dataset.sure="";b.textContent="Restaurar padrão";after();msg("Padrão restaurado.");
+  });
+
+  /* ----- abrir / fechar / senha (guardada só como hash PBKDF2, nunca em texto) ----- */
+  const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
+  async function kdf(pw,saltHex){
+    const salt=saltHex?Uint8Array.from(saltHex.match(/../g).map(h=>parseInt(h,16))):crypto.getRandomValues(new Uint8Array(16));
+    const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveBits"]);
+    const bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt,iterations:200000,hash:"SHA-256"},key,256);
+    return {s:hex(salt),h:hex(bits)};
+  }
+  const getPw=()=>{try{return JSON.parse(localStorage.getItem("hub_pw")||"null")}catch(e){return null}};
+  const getAtt=()=>{try{return JSON.parse(localStorage.getItem("hub_att")||"{}")||{}}catch(e){return {}}};
+  const setAtt=a=>{try{localStorage.setItem("hub_att",JSON.stringify(a))}catch(e){}};
+  let idle=null, sessPw=null;
+  function touch(){clearTimeout(idle);if(authed)idle=setTimeout(lock,10*60*1000)}
+  function lock(){authed=false;sessPw=null;clearTimeout(idle);$("#admPanel").hidden=true;document.body.style.overflow="";$("#admPass").value="";$("#admPass2").value="";msg("")}
+  function openPanel(){
+    $("#admPanel").hidden=false;document.body.style.overflow="hidden";
+    $("#admLock").hidden=authed;$("#admMain").hidden=!authed;
+    const has=!!getPw();
+    $("#lockTitle").textContent=has?"Entrar":"Criar senha do ADM";
+    $("#admPass2Wrap").hidden=has;$("#admGo").textContent=has?"Entrar":"Criar senha e entrar";
+    $("#lockHint").textContent=has?"":"Use pelo menos 8 caracteres. Esta senha fica guardada só neste aparelho.";
+    if(authed){list();touch();loadGh()}else{$("#admPass").focus()}
+  }
+  async function login(){
+    const lm=$("#lockMsg");lm.textContent="";
+    if(!(window.crypto&&crypto.subtle)){lm.textContent="Este navegador não permite proteger a senha. Abra o site por https.";return}
+    const pw=$("#admPass").value, saved=getPw(), att=getAtt();
+    if(saved){
+      const wait=(att.until||0)-Date.now();
+      if(wait>0){lm.textContent="Muitas tentativas. Aguarde "+Math.ceil(wait/1000)+"s.";return}
+      const d=await kdf(pw,saved.s);
+      if(d.h===saved.h){setAtt({});authed=true;sessPw=pw;openPanel();return}
+      att.n=(att.n||0)+1;
+      if(att.n%5===0) att.until=Date.now()+60000*Math.min(30,Math.pow(2,att.n/5-1));
+      setAtt(att);lm.textContent="Senha incorreta."+((att.until||0)>Date.now()?" Entrada bloqueada por um tempo.":"");
+    }else{
+      if(pw.length<8){lm.textContent="A senha precisa ter pelo menos 8 caracteres.";return}
+      if(pw!==$("#admPass2").value){lm.textContent="As duas senhas não são iguais.";return}
+      const d=await kdf(pw);
+      try{localStorage.setItem("hub_pw",JSON.stringify(d))}catch(e){lm.textContent="Não deu para guardar a senha neste navegador.";return}
+      authed=true;sessPw=pw;openPanel();
+    }
+  }
+  $("#admBtn").addEventListener("click",openPanel);
+  $("#admGo").addEventListener("click",login);
+  $("#admPass").addEventListener("keydown",e=>{if(e.key==="Enter")login()});
+  $("#admPass2").addEventListener("keydown",e=>{if(e.key==="Enter")login()});
+  $("#admClose").addEventListener("click",()=>{$("#admPanel").hidden=true;document.body.style.overflow=""});
+  $("#admLogout").addEventListener("click",lock);
+  $("#admPanel").addEventListener("pointerdown",touch);$("#admPanel").addEventListener("keydown",touch);
+  $("#pwSave").addEventListener("click",async()=>{
+    const a=$("#pwNew").value;
+    if(a.length<8){msg("A senha precisa ter pelo menos 8 caracteres.",1);return}
+    if(a!==$("#pwNew2").value){msg("As duas senhas não são iguais.",1);return}
+    try{
+      const g=getGh(); let tok=null; if(g&&g.ct) tok=await decTok(sessPw,g);
+      localStorage.setItem("hub_pw",JSON.stringify(await kdf(a)));
+      sessPw=a;
+      if(tok) localStorage.setItem("hub_gh",JSON.stringify({repo:g.repo,branch:g.branch,...await encTok(a,tok)}));
+      $("#pwNew").value=$("#pwNew2").value="";msg("Senha alterada.");
+    }catch(e){msg("Não deu para alterar a senha.",1)}
+  });
+
+  /* ----- publicar direto no GitHub (a Vercel atualiza o site sozinha) ----- */
+  const b64=u=>{let t="";u.forEach(c=>t+=String.fromCharCode(c));return btoa(t)};
+  const unb64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+  async function aesKey(pw,salt){
+    const k=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveKey"]);
+    return crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:150000,hash:"SHA-256"},k,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
+  }
+  async function encTok(pw,tok){
+    const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+    const ct=await crypto.subtle.encrypt({name:"AES-GCM",iv},await aesKey(pw,salt),new TextEncoder().encode(tok));
+    return {salt:b64(salt),iv:b64(iv),ct:b64(new Uint8Array(ct))};
+  }
+  async function decTok(pw,o){
+    const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(o.iv)},await aesKey(pw,unb64(o.salt)),unb64(o.ct));
+    return new TextDecoder().decode(pt);
+  }
+  const getGh=()=>{try{return JSON.parse(localStorage.getItem("hub_gh")||"null")}catch(e){return null}};
+  const gs=(t,err)=>{const e=$("#ghStatus");e.textContent=t||"";e.style.color=err?"#ff8fb0":"var(--mint)"};
+  function loadGh(){
+    const g=getGh();
+    $("#ghRepo").value=g?g.repo:"";$("#ghBranch").value=g?g.branch:"main";$("#ghToken").value="";
+    $("#ghToken").placeholder=(g&&g.ct)?"Token salvo. Deixe em branco para manter.":"github_pat_...";
+  }
+  $("#ghSave").addEventListener("click",async()=>{
+    const repo=$("#ghRepo").value.trim(),branch=$("#ghBranch").value.trim()||"main",tok=$("#ghToken").value.trim(),old=getGh();
+    if(!/^[\w.-]+\/[\w.-]+$/.test(repo)){gs("Repositório inválido. Use o formato dono/nome, ex.: meuusuario/unx-uniao",1);return}
+    if(!/^[\w./-]+$/.test(branch)){gs("Nome de branch inválido.",1);return}
+    if(!sessPw){gs("Entre no ADM de novo para salvar.",1);return}
+    try{
+      let enc;
+      if(tok){
+        if(!/^[\w-]{20,}$/.test(tok)){gs("Esse token não parece válido. Copie o token inteiro do GitHub.",1);return}
+        enc=await encTok(sessPw,tok);
+      }else if(old&&old.ct){ enc={salt:old.salt,iv:old.iv,ct:old.ct} }
+      else{gs("Cole o token do GitHub.",1);return}
+      localStorage.setItem("hub_gh",JSON.stringify({repo,branch,...enc}));
+      loadGh();gs("Configuração salva. O token fica guardado criptografado neste aparelho.");
+    }catch(e){gs("Não deu para salvar a configuração.",1)}
+  });
+
+  async function gh(g,tok,path,opt){
+    const r=await fetch("https://api.github.com/repos/"+g.repo+path,{...(opt||{}),headers:{"Accept":"application/vnd.github+json","Authorization":"Bearer "+tok,"X-GitHub-Api-Version":"2022-11-28","Content-Type":"application/json"}});
+    if(!r.ok){
+      let m="";try{m=(await r.json()).message||""}catch(e){}
+      throw new Error(r.status===401?"Token inválido ou expirado.":r.status===403?"Sem permissão (o token precisa de Contents: Read and write) ou limite do GitHub. "+m:r.status===404?"Repositório ou branch não encontrado, ou o token não tem acesso a ele.":"GitHub respondeu "+r.status+(m?": "+m:""));
+    }
+    return r.json();
+  }
+  async function sha8(t){const h=await crypto.subtle.digest("SHA-1",new TextEncoder().encode(t.slice(0,200000)+t.length));return hex(h).slice(0,8)}
+  const EXT={jpeg:"jpg",png:"png",webp:"webp",gif:"gif",mp4:"mp4",webm:"webm"};
+  async function publish(){
+    const g=getGh();
+    if(!g||!g.ct){gs("Salve o repositório e o token primeiro.",1);return}
+    if(!sessPw){gs("Entre no ADM de novo.",1);return}
+    const btn=$("#ghPublish");btn.disabled=true;gs("Publicando... não feche esta tela.");
+    try{
+      const tok=await decTok(sessPw,g);
+      const files=[], out=JSON.parse(JSON.stringify({items:ITEMS,cfg:CFGX}));
+      const move=async(url,dir,name)=>{
+        const m=typeof url==="string"&&url.match(/^data:(?:image|video)\/(png|jpeg|webp|gif|mp4|webm);base64,(.+)$/);
+        if(!m) return url;
+        const path=dir+"/"+name+"-"+(await sha8(m[2]))+"."+EXT[m[1]];
+        if(!files.some(f=>f.path===path)) files.push({path,b64:m[2]});
+        return path;
+      };
+      for(const it of out.items){
+        if(it.img) it.img=await move(it.img,"img",it.id);
+        if(it.video) it.video=await move(it.video,"video",it.id);
+      }
+      if(out.cfg.logo) out.cfg.logo=await move(out.cfg.logo,"img","logo");
+      if(out.cfg.banner) out.cfg.banner=await move(out.cfg.banner,"img","banner");
+      files.push({path:"data.json",text:JSON.stringify(out,null,1)});
+
+      const ref=await gh(g,tok,"/git/ref/heads/"+g.branch);
+      const head=ref.object.sha;
+      const commit=await gh(g,tok,"/git/commits/"+head);
+      const tree=[];
+      for(const f of files){
+        const blob=await gh(g,tok,"/git/blobs",{method:"POST",body:JSON.stringify(f.b64?{content:f.b64,encoding:"base64"}:{content:f.text,encoding:"utf-8"})});
+        tree.push({path:f.path,mode:"100644",type:"blob",sha:blob.sha});
+      }
+      const nt=await gh(g,tok,"/git/trees",{method:"POST",body:JSON.stringify({base_tree:commit.tree.sha,tree})});
+      const nc=await gh(g,tok,"/git/commits",{method:"POST",body:JSON.stringify({message:"Atualização pelo painel ADM",tree:nt.sha,parents:[head]})});
+      await gh(g,tok,"/git/refs/heads/"+g.branch,{method:"PATCH",body:JSON.stringify({sha:nc.sha})});
+      gs("Publicado! O site atualiza em cerca de 1 minuto. ("+files.length+" arquivo"+(files.length>1?"s":"")+" enviado"+(files.length>1?"s":"")+")");
+    }catch(e){
+      gs(e&&e.message&&!/^(Failed to fetch|Load failed|NetworkError)/i.test(e.message)?e.message:"Sem conexão com o GitHub. Verifique a internet e tente de novo.",1);
+    }finally{btn.disabled=false}
+  }
+  $("#ghPublish").addEventListener("click",publish);
+  $("#ghLoad").addEventListener("click",async e=>{
+    const b=e.currentTarget;
+    if(!b.dataset.sure){b.dataset.sure=1;b.textContent="Confirmar? Troca o que está só aqui";setTimeout(()=>{b.dataset.sure="";b.textContent="Carregar do site"},4000);return}
+    b.dataset.sure="";b.textContent="Carregar do site";gs("Carregando do site...");
+    try{
+      const r=await fetch("data.json?"+Date.now(),{cache:"no-store"});
+      if(!r.ok) throw 0;
+      doImport(await r.text());gs("Dados do site carregados neste aparelho.");
+    }catch(x){gs("Não encontrei o data.json no site ainda. Publique primeiro.",1)}
+  });
+
+  /* ----- dados publicados (data.json) quando não há edição local ----- */
+  try{
+    if(!localStorage.getItem("hub_items")&&!localStorage.getItem("hub_cfg")){
+      fetch("data.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{
+        if(d&&Array.isArray(d.items)){ITEMS=cleanAll(d.items);Object.assign(CFGX,cfgSafe(d.cfg));after()}
+      }).catch(()=>{});
+    }
+  }catch(e){}
+  applyCfg();
+})();
+</script>
