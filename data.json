@@ -1,0 +1,37 @@
+{
+ "items": [
+  {
+   "id": "i1797545904882",
+   "section": "parceiros",
+   "type": "grupo",
+   "name": "Dev UNX ansiedade",
+   "plat": "WhatsApp",
+   "role": "Dev",
+   "desc": "Desenvolvedor",
+   "btn": "Entrar no Grupo",
+   "url": "https://wa.me/5521984926931",
+   "official": false,
+   "a": "#8a2be2",
+   "b": "#1a0638",
+   "added": "2026-12-17",
+   "img": "img/i1797545904882-6d3c3a08.jpg"
+  },
+  {
+   "id": "i1797550797499",
+   "section": "lider",
+   "type": "grupo",
+   "name": "a afiliação unx",
+   "plat": "WhatsApp",
+   "role": "Grupo",
+   "desc": "Venha fazer parte da unx",
+   "btn": "Entrar no Grupo",
+   "url": "https://wa.me/5521999574558",
+   "official": false,
+   "a": "#c04dff",
+   "b": "#220a3f",
+   "added": "2026-12-17",
+   "img": "img/i1797550797499-606d221e.jpg"
+  }
+ ],
+ "cfg": {}
+}
