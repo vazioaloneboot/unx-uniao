@@ -127,10 +127,26 @@
    "b": "#0d0630",
    "added": "2026-12-18",
    "img": "img/i1797558066466-cd299f98.jpg"
+  },
+  {
+   "id": "i1797567848978",
+   "section": "grupos",
+   "type": "grupo",
+   "name": "C̷A̷B̷A̷R̷É̷『𝖀𝙉𝖃』🩸",
+   "plat": "WhatsApp",
+   "role": "Japa sagaz",
+   "desc": "",
+   "btn": "Entrar no Grupo",
+   "url": "https://chat.whatsapp.com/BVAKIbpMKouJV4gNxR06oP?s=cl&p=a&iam=2",
+   "official": false,
+   "a": "#d6249f",
+   "b": "#2a0630",
+   "added": "2026-12-18",
+   "img": "img/i1797567848978-bc835728.jpg"
   }
  ],
  "cfg": {
-  "logo": "img/logo-c1ac2e43.png",
-  "banner": "img/banner-d9fccb85.jpg"
+  "banner": "img/banner-d9fccb85.jpg",
+  "logo": "img/logo-c1ac2e43.png"
  }
 }
