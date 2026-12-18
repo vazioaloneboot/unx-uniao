@@ -129,5 +129,8 @@
    "img": "img/i1797558066466-cd299f98.jpg"
   }
  ],
- "cfg": {}
+ "cfg": {
+  "logo": "img/logo-c1ac2e43.png",
+  "banner": "img/banner-d9fccb85.jpg"
+ }
 }
