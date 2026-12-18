@@ -143,6 +143,22 @@
    "b": "#2a0630",
    "added": "2026-12-18",
    "img": "img/i1797567848978-bc835728.jpg"
+  },
+  {
+   "id": "i1797608247907",
+   "section": "grupos",
+   "type": "grupo",
+   "name": "DARK MOON",
+   "plat": "WhatsApp",
+   "role": "Grupo",
+   "desc": "DONO Shelby",
+   "btn": "Entrar no Grupo",
+   "url": "https://chat.whatsapp.com/JhsBJTSIruT4AircCDXSZv?s=cl&p=a&iam=2",
+   "official": false,
+   "a": "#c04dff",
+   "b": "#220a3f",
+   "added": "2026-12-18",
+   "img": "img/i1797608247907-9ee3564b.jpg"
   }
  ],
  "cfg": {
