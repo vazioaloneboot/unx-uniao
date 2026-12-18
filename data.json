@@ -175,6 +175,38 @@
    "b": "#0d0630",
    "added": "2026-12-18",
    "img": "img/i1797630305464-7d2024c2.jpg"
+  },
+  {
+   "id": "i1797637209766",
+   "section": "grupos",
+   "type": "grupo",
+   "name": "ᶜʰᵃᵗ𝐒𝐲𝐦𝐛𝐨𝐥𝐢𝐪𝐮𝐞  🪽",
+   "plat": "WhatsApp",
+   "role": "Dono francês",
+   "desc": "Francês",
+   "btn": "Entrar no Grupo",
+   "url": "https://chat.whatsapp.com/CJJ1MV5wTws8n848VsOira?s=cl&p=a&iam=2",
+   "official": false,
+   "a": "#c04dff",
+   "b": "#220a3f",
+   "added": "2026-12-18",
+   "img": "img/i1797637209766-a483fe48.jpg"
+  },
+  {
+   "id": "i1797637303255",
+   "section": "grupos",
+   "type": "grupo",
+   "name": "ᶜʰᵃᵗ Яэаl Ѕlоvаск",
+   "plat": "WhatsApp",
+   "role": "Francês",
+   "desc": "Dono francês",
+   "btn": "Entrar no Grupo",
+   "url": "https://chat.whatsapp.com/FAiG4nMXvga9ZkRQYC6Fzw?s=cl&p=a&iam=2",
+   "official": false,
+   "a": "#8a2be2",
+   "b": "#1a0638",
+   "added": "2026-12-18",
+   "img": "img/i1797637303255-fe920547.jpg"
   }
  ],
  "cfg": {
