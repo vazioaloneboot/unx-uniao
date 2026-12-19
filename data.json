@@ -207,6 +207,22 @@
    "b": "#1a0638",
    "added": "2026-12-18",
    "img": "img/i1797637303255-fe920547.jpg"
+  },
+  {
+   "id": "i1797690975686",
+   "section": "bots",
+   "type": "bot",
+   "name": "UNX BOOT",
+   "plat": "WhatsApp",
+   "role": "Dev UNX ansiedade",
+   "desc": "Dono unx ansiedade",
+   "btn": "Entrar no canal",
+   "url": "https://whatsapp.com/channel/0029Vb93tetChq6O8dy4bw3n",
+   "official": false,
+   "a": "#5b2bff",
+   "b": "#0d0630",
+   "added": "2026-12-19",
+   "img": "img/i1797690975686-b24badee.jpg"
   }
  ],
  "cfg": {
