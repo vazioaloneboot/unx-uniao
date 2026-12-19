@@ -223,6 +223,22 @@
    "b": "#0d0630",
    "added": "2026-12-19",
    "img": "img/i1797690975686-b24badee.jpg"
+  },
+  {
+   "id": "i1797715761605",
+   "section": "bots",
+   "type": "bot",
+   "name": "Nexaris_bot",
+   "plat": "WhatsApp",
+   "role": "Dono Félix nxr",
+   "desc": "Dono Félix nxr",
+   "btn": "acessa bot",
+   "url": "https://t.me/FelixX777bot",
+   "official": false,
+   "a": "#c04dff",
+   "b": "#220a3f",
+   "added": "2026-12-19",
+   "img": "img/i1797715761605-0d4e6931.jpg"
   }
  ],
  "cfg": {
